@@ -1,0 +1,51 @@
+NetraFlow Random Forest V2 (BENIGN vs DDoS)
+==============================================================================
+scikit-learn: 1.9.1 | seed: 42 | features: 21
+Training pool: 659,497 rows from CICIDS2017 (DDoS capture + benign from 6 other captures)
+Excluded unsupported attack labels: 429,619 rows (DoS Hulk, PortScan, DoS GoldenEye, FTP-Patator, SSH-Patator, DoS slowloris, ...)
+Held out from training/tuning: E1=45,146 rows (V1 test fold), E2=529,466 rows (Monday benign)
+
+Experiments recorded: 21 (stage A: 5, stage B: 16)
+Best hyper-parameters: n_estimators=200, max_depth=20, min_samples_split=2, min_samples_leaf=4, max_features=sqrt, class_weight=None
+Final training time: 107.8 s
+
+V1 vs V2 on IDENTICAL held-out rows:
+  E1_friday_ddos_holdout       V1  acc=99.9535%  macroF1=0.9995  weightedF1=0.9995  FPR=0.000205  FNR=0.000664  specificity=0.999795  recall_DDoS=0.9993  precision_DDoS=0.9998  AUC=0.9999  PR-AUC=0.9999
+  E1_friday_ddos_holdout       V2  acc=99.9424%  macroF1=0.9994  weightedF1=0.9994  FPR=0.000051  FNR=0.000976  specificity=0.999949  recall_DDoS=0.9990  precision_DDoS=1.0000  AUC=1.0000  PR-AUC=1.0000
+  E2_monday_benign_holdout     V1  acc=99.6566%  macroF1=0.4991  weightedF1=0.9983  FPR=0.003434  FNR=nan  specificity=0.996566  recall_DDoS=0.0000  precision_DDoS=0.0000  AUC=nan  PR-AUC=nan
+  E2_monday_benign_holdout     V2  acc=99.9766%  macroF1=0.4999  weightedF1=0.9999  FPR=0.000234  FNR=nan  specificity=0.999766  recall_DDoS=0.0000  precision_DDoS=0.0000  AUC=nan  PR-AUC=nan
+
+Confusion matrix V2 on E1 (rows actual, cols predicted):
+        BENIGN   DDoS
+BENIGN   19539      1
+DDoS        25  25581
+
+Single-flow latency: mean 8.696 ms, median 8.568 ms, p95 10.448 ms
+Batch throughput: 187,257 flows/s
+
+Feature importance (V2):
+Bwd Packet Length Max          0.163109
+Average Packet Size            0.113326
+Total Length of Fwd Packets    0.099824
+Total Fwd Packets              0.083793
+Total Length of Bwd Packets    0.083685
+Fwd Packet Length Max          0.080101
+Packet Length Std              0.079385
+Packet Length Mean             0.063971
+Total Backward Packets         0.052190
+Flow IAT Std                   0.048703
+Bwd Packets/s                  0.033433
+Flow Duration                  0.023242
+Flow Packets/s                 0.019485
+Flow Bytes/s                   0.015698
+Flow IAT Mean                  0.015033
+Fwd Packets/s                  0.014389
+ACK Flag Count                 0.006024
+Down/Up Ratio                  0.004161
+SYN Flag Count                 0.000314
+FIN Flag Count                 0.000135
+RST Flag Count                 0.000000
+
+LIMITATION: internal holdout within CICIDS2017; independent validation
+on CIC-DDoS2019 and captured PCAPs is reported in external results.
+Only BENIGN and DDoS are supported classes.

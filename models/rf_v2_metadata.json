@@ -1,0 +1,134 @@
+{
+  "features": [
+    "Flow Duration",
+    "Total Fwd Packets",
+    "Total Backward Packets",
+    "Total Length of Fwd Packets",
+    "Total Length of Bwd Packets",
+    "Fwd Packet Length Max",
+    "Bwd Packet Length Max",
+    "Flow Packets/s",
+    "Flow Bytes/s",
+    "SYN Flag Count",
+    "ACK Flag Count",
+    "RST Flag Count",
+    "FIN Flag Count",
+    "Flow IAT Mean",
+    "Flow IAT Std",
+    "Packet Length Mean",
+    "Packet Length Std",
+    "Fwd Packets/s",
+    "Bwd Packets/s",
+    "Average Packet Size",
+    "Down/Up Ratio"
+  ],
+  "v1_features": [
+    "Flow Duration",
+    "Total Fwd Packets",
+    "Total Backward Packets",
+    "Total Length of Fwd Packets",
+    "Total Length of Bwd Packets",
+    "Fwd Packet Length Max",
+    "Bwd Packet Length Max"
+  ],
+  "labels": [
+    "BENIGN",
+    "DDoS"
+  ],
+  "sklearn_version": "1.9.1",
+  "seed": 42,
+  "dataset": "CICIDS2017 (8 captures, machine_learning CSVs as parquet)",
+  "hyperparameters": {
+    "n_estimators": 200,
+    "max_depth": 20,
+    "min_samples_split": 2,
+    "min_samples_leaf": 4,
+    "max_features": "sqrt",
+    "class_weight": null
+  },
+  "feature_medians": {
+    "Flow Duration": 61206.0,
+    "Total Fwd Packets": 2.0,
+    "Total Backward Packets": 2.0,
+    "Total Length of Fwd Packets": 60.0,
+    "Total Length of Bwd Packets": 150.0,
+    "Fwd Packet Length Max": 36.0,
+    "Bwd Packet Length Max": 94.0,
+    "Flow Packets/s": 64.60574345,
+    "Flow Bytes/s": 4589.364229,
+    "SYN Flag Count": 0.0,
+    "ACK Flag Count": 0.0,
+    "RST Flag Count": 0.0,
+    "FIN Flag Count": 0.0,
+    "Flow IAT Mean": 24198.66667,
+    "Flow IAT Std": 14611.39817,
+    "Packet Length Mean": 63.8,
+    "Packet Length Std": 32.86335345,
+    "Fwd Packets/s": 32.44435793,
+    "Bwd Packets/s": 13.97956188,
+    "Average Packet Size": 81.5,
+    "Down/Up Ratio": 1.0
+  },
+  "training_rows": 659497,
+  "training_label_counts": {
+    "BENIGN": 557079,
+    "DDoS": 102418
+  },
+  "held_out": {
+    "E1": 45146,
+    "E2": 529466
+  },
+  "search": {
+    "stage_a": [
+      50,
+      100,
+      200,
+      300,
+      500
+    ],
+    "stage_b_iter": 16,
+    "stage_b_seconds": 5484.0,
+    "selection_rule": "max mean CV macro-F1 within 0.0001, then lowest FPR"
+  },
+  "data_info": {
+    "excluded_unsupported_labels": {
+      "DoS Hulk": 231073,
+      "PortScan": 158930,
+      "DoS GoldenEye": 10293,
+      "FTP-Patator": 7938,
+      "SSH-Patator": 5897,
+      "DoS slowloris": 5796,
+      "DoS Slowhttptest": 5499,
+      "Bot": 1966,
+      "Web Attack \ufffd Brute Force": 1507,
+      "Web Attack \ufffd XSS": 652,
+      "Infiltration": 36,
+      "Web Attack \ufffd Sql Injection": 21,
+      "Heartbleed": 11
+    },
+    "invalid_v2_rows": 1894,
+    "leakage_rows_removed": 88033,
+    "benign_caps": [
+      "Wednesday-workingHours: BENIGN 414,022 -> 80,000",
+      "Tuesday-WorkingHours: BENIGN 412,040 -> 80,000",
+      "Thursday-WorkingHours-Afternoon-Infilteration: BENIGN 274,188 -> 80,000",
+      "Friday-WorkingHours-Morning: BENIGN 178,821 -> 80,000",
+      "Thursday-WorkingHours-Morning-WebAttacks: BENIGN 158,412 -> 80,000",
+      "Friday-WorkingHours-Afternoon-PortScan: BENIGN 119,605 -> 80,000"
+    ],
+    "pool_rows": 659497,
+    "e1_rows": 45146,
+    "e2_rows": 529466
+  },
+  "scope": "BENIGN vs DDoS only; CICFlowMeter feature definitions",
+  "train_time_s": 107.77,
+  "latency_ms": {
+    "mean_ms": 8.696433000077377,
+    "median_ms": 8.568150000428432,
+    "p95_ms": 10.447505000865931,
+    "samples": 100
+  },
+  "batch_throughput": {
+    "rows_per_s": 187257.5
+  }
+}

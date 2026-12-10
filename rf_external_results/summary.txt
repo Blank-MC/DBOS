@@ -1,0 +1,9 @@
+NetraFlow separate-capture test: captured_flows.csv
+Rows read: 293
+Invalid rows excluded: 0
+Predictions: 293
+Predicted BENIGN: 293
+Predicted DDoS: 0
+Batch predict + predict_proba time: 0.045 s
+No labels provided; accuracy and false positive rate cannot be measured.
+Scores are Random Forest vote probabilities, not calibrated confidence. Other attacks are outside model scope. A different capture from the same dataset is not independent network validation.

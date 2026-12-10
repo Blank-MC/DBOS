@@ -1,0 +1,140 @@
+NetraFlow Random Forest V2 training
+==============================================================================
+scikit-learn 1.9.1 | seed 42 | 21 features
+Loading CICIDS2017 ...
+  loaded Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv.parquet: 225,745 rows
+  loaded Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv.parquet: 286,467 rows
+  loaded Friday-WorkingHours-Morning.pcap_ISCX.csv.parquet: 191,033 rows
+  loaded Monday-WorkingHours.pcap_ISCX.csv.parquet: 529,918 rows
+  loaded Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv.parquet: 288,602 rows
+  loaded Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv.parquet: 170,366 rows
+  loaded Tuesday-WorkingHours.pcap_ISCX.csv.parquet: 445,909 rows
+  loaded Wednesday-workingHours.pcap_ISCX.csv.parquet: 692,703 rows
+Rows total: 2,830,743 | excluded unsupported attack labels: 429,619
+    excluded: DoS Hulk                                        231,073
+    excluded: PortScan                                        158,930
+    excluded: DoS GoldenEye                                    10,293
+    excluded: FTP-Patator                                       7,938
+    excluded: SSH-Patator                                       5,897
+    excluded: DoS slowloris                                     5,796
+    excluded: DoS Slowhttptest                                  5,499
+    excluded: Bot                                               1,966
+    excluded: Web Attack � Brute Force                          1,507
+    excluded: Web Attack � XSS                                    652
+    excluded: Infiltration                                         36
+    excluded: Web Attack � Sql Injection                           21
+    excluded: Heartbleed                                           11
+Rows with invalid V2 features (negative/non-finite): 1,894
+E1 = V1 test fold: 45,149 rows (V1 dropped 2 invalid rows before splitting)
+E2 = Monday-WorkingHours benign holdout: 529,466 rows
+Excluded 88,033 training rows whose exact feature vector also occurs in a held-out set
+  cap  Wednesday-workingHours: BENIGN 414,022 -> 80,000
+  cap  Tuesday-WorkingHours: BENIGN 412,040 -> 80,000
+  cap  Thursday-WorkingHours-Afternoon-Infilteration: BENIGN 274,188 -> 80,000
+  cap  Friday-WorkingHours-Morning: BENIGN 178,821 -> 80,000
+  cap  Thursday-WorkingHours-Morning-WebAttacks: BENIGN 158,412 -> 80,000
+  cap  Friday-WorkingHours-Afternoon-PortScan: BENIGN 119,605 -> 80,000
+Training pool: 659,497 rows | distinct 21-vectors: 549,267
+Pool label counts:
+label
+BENIGN    557079
+DDoS      102418
+
+V1 reproduced on E1: acc=99.9535% macro-F1=0.9995 CM=[[19536,4],[17,25589]]
+  WARNING: V1 summary reported (19539, 4, 17, 25589), reproduction got (19536, 4, 17, 25589). Row alignment between CSV and parquet may differ.
+
+=== Stage A: n_estimators sweep (5-fold grouped CV) ===
+  n_estimators=  50  f1_macro=0.999437±0.000096  FPR=0.000214  AUC=0.999913  (31.3s)
+  n_estimators= 100  f1_macro=0.999439±0.000090  FPR=0.000212  AUC=0.999943  (58.8s)
+  n_estimators= 200  f1_macro=0.999445±0.000094  FPR=0.000212  AUC=0.999949  (113.5s)
+  n_estimators= 300  f1_macro=0.999445±0.000099  FPR=0.000210  AUC=0.999949  (179.8s)
+  n_estimators= 500  f1_macro=0.999437±0.000108  FPR=0.000214  AUC=0.999950  (297.4s)
+  -> stage A best n_estimators = 200
+
+=== Stage B: random search over tree hyper-parameters ===
+  [ 1/16] depth=  50 split=20 leaf=16 maxfeat= 0.7 cw=             None | f1=0.999324 FPR=0.000136 AUC=0.999930 (472s)
+  [ 2/16] depth=  30 split=50 leaf= 2 maxfeat= 0.7 cw=             None | f1=0.999373 FPR=0.000102 AUC=0.999938 (492s)
+  [ 3/16] depth=  16 split=10 leaf=16 maxfeat=None cw=             None | f1=0.999295 FPR=0.000154 AUC=0.999954 (683s)
+  [ 4/16] depth=  40 split=50 leaf= 2 maxfeat=None cw=balanced_subsample | f1=0.998935 FPR=0.000517 AUC=0.999909 (339s)
+  [ 5/16] depth=  40 split= 5 leaf= 8 maxfeat=sqrt cw=         balanced | f1=0.999278 FPR=0.000309 AUC=0.999981 (111s)
+  [ 6/16] depth=  20 split= 5 leaf=16 maxfeat=None cw=         balanced | f1=0.998644 FPR=0.000693 AUC=0.999923 (312s)
+  [ 7/16] depth=None split=10 leaf= 4 maxfeat= 0.7 cw=balanced_subsample | f1=0.999356 FPR=0.000251 AUC=0.999918 (297s)
+  [ 8/16] depth=  20 split=20 leaf= 4 maxfeat=None cw=             None | f1=0.999416 FPR=0.000126 AUC=0.999920 (690s)
+  [ 9/16] depth=  20 split= 2 leaf= 4 maxfeat=sqrt cw=             None | f1=0.999526 FPR=0.000102 AUC=0.999979 (118s)
+  [10/16] depth=  50 split=50 leaf= 1 maxfeat= 0.7 cw=balanced_subsample | f1=0.999359 FPR=0.000255 AUC=0.999936 (305s)
+  [11/16] depth=  20 split= 2 leaf= 8 maxfeat= 0.5 cw=balanced_subsample | f1=0.999388 FPR=0.000235 AUC=0.999960 (241s)
+  [12/16] depth=  10 split= 2 leaf= 2 maxfeat=sqrt cw=balanced_subsample | f1=0.999451 FPR=0.000149 AUC=0.999991 (123s)
+  [13/16] depth=  20 split=20 leaf= 8 maxfeat= 0.7 cw=         balanced | f1=0.999183 FPR=0.000384 AUC=0.999951 (278s)
+  [14/16] depth=  50 split=10 leaf= 1 maxfeat=None cw=balanced_subsample | f1=0.999376 FPR=0.000237 AUC=0.999878 (345s)
+  [15/16] depth=  20 split= 5 leaf= 2 maxfeat=None cw=balanced_subsample | f1=0.999451 FPR=0.000180 AUC=0.999907 (338s)
+  [16/16] depth=  30 split= 5 leaf= 2 maxfeat=None cw=balanced_subsample | f1=0.999460 FPR=0.000174 AUC=0.999892 (341s)
+  16 candidates evaluated in 5484.0s
+  best f1_macro=0.999526 | within 0.0001 of best: 4 candidates -> lowest FPR wins:
+  chosen: depth=20 split=2 leaf=4 maxfeat=sqrt cw=None (f1=0.999526, FPR=0.000102)
+
+=== Final model ===
+  fitted on 659,497 rows in 107.8s -> n_estimators=200, {'max_depth': 20, 'min_samples_split': 2, 'min_samples_leaf': 4, 'max_features': 'sqrt', 'class_weight': None}
+
+=== Held-out evaluation (identical rows for both models) ===
+  E1_friday_ddos_holdout       V1  acc=99.9535% macroF1=0.9995 FPR=0.000205 recall_DDoS=0.9993 AUC=0.9999
+  E1_friday_ddos_holdout       V2  acc=99.9424% macroF1=0.9994 FPR=0.000051 recall_DDoS=0.9990 AUC=1.0000
+  E2_monday_benign_holdout     V1  acc=99.6566% macroF1=0.4991 FPR=0.003434 recall_DDoS=0.0000 AUC=nan
+  E2_monday_benign_holdout     V2  acc=99.9766% macroF1=0.4999 FPR=0.000234 recall_DDoS=0.0000 AUC=nan
+  single-flow latency: mean=8.696 ms median=8.568 ms p95=10.448 ms
+  batch throughput: 187,257 flows/s (45,146 rows in 0.241s)
+
+NetraFlow Random Forest V2 (BENIGN vs DDoS)
+==============================================================================
+scikit-learn: 1.9.1 | seed: 42 | features: 21
+Training pool: 659,497 rows from CICIDS2017 (DDoS capture + benign from 6 other captures)
+Excluded unsupported attack labels: 429,619 rows (DoS Hulk, PortScan, DoS GoldenEye, FTP-Patator, SSH-Patator, DoS slowloris, ...)
+Held out from training/tuning: E1=45,146 rows (V1 test fold), E2=529,466 rows (Monday benign)
+
+Experiments recorded: 21 (stage A: 5, stage B: 16)
+Best hyper-parameters: n_estimators=200, max_depth=20, min_samples_split=2, min_samples_leaf=4, max_features=sqrt, class_weight=None
+Final training time: 107.8 s
+
+V1 vs V2 on IDENTICAL held-out rows:
+  E1_friday_ddos_holdout       V1  acc=99.9535%  macroF1=0.9995  weightedF1=0.9995  FPR=0.000205  FNR=0.000664  specificity=0.999795  recall_DDoS=0.9993  precision_DDoS=0.9998  AUC=0.9999  PR-AUC=0.9999
+  E1_friday_ddos_holdout       V2  acc=99.9424%  macroF1=0.9994  weightedF1=0.9994  FPR=0.000051  FNR=0.000976  specificity=0.999949  recall_DDoS=0.9990  precision_DDoS=1.0000  AUC=1.0000  PR-AUC=1.0000
+  E2_monday_benign_holdout     V1  acc=99.6566%  macroF1=0.4991  weightedF1=0.9983  FPR=0.003434  FNR=nan  specificity=0.996566  recall_DDoS=0.0000  precision_DDoS=0.0000  AUC=nan  PR-AUC=nan
+  E2_monday_benign_holdout     V2  acc=99.9766%  macroF1=0.4999  weightedF1=0.9999  FPR=0.000234  FNR=nan  specificity=0.999766  recall_DDoS=0.0000  precision_DDoS=0.0000  AUC=nan  PR-AUC=nan
+
+Confusion matrix V2 on E1 (rows actual, cols predicted):
+        BENIGN   DDoS
+BENIGN   19539      1
+DDoS        25  25581
+
+Single-flow latency: mean 8.696 ms, median 8.568 ms, p95 10.448 ms
+Batch throughput: 187,257 flows/s
+
+Feature importance (V2):
+Bwd Packet Length Max          0.163109
+Average Packet Size            0.113326
+Total Length of Fwd Packets    0.099824
+Total Fwd Packets              0.083793
+Total Length of Bwd Packets    0.083685
+Fwd Packet Length Max          0.080101
+Packet Length Std              0.079385
+Packet Length Mean             0.063971
+Total Backward Packets         0.052190
+Flow IAT Std                   0.048703
+Bwd Packets/s                  0.033433
+Flow Duration                  0.023242
+Flow Packets/s                 0.019485
+Flow Bytes/s                   0.015698
+Flow IAT Mean                  0.015033
+Fwd Packets/s                  0.014389
+ACK Flag Count                 0.006024
+Down/Up Ratio                  0.004161
+SYN Flag Count                 0.000314
+FIN Flag Count                 0.000135
+RST Flag Count                 0.000000
+
+LIMITATION: internal holdout within CICIDS2017; independent validation
+on CIC-DDoS2019 and captured PCAPs is reported in external results.
+Only BENIGN and DDoS are supported classes.
+
+Saved: C:\Ai Oi\models\random_forest_v2.joblib
+Report: C:\Ai Oi\rf_v2_results\summary_v2.txt
+Experiments: C:\Ai Oi\rf_v2_results\experiment_results.csv

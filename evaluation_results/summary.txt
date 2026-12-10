@@ -1,0 +1,34 @@
+NetraFlow evaluation | 100 flows
+Model loading: 18.19s | device: cuda:0
+Remapped: change source identity consistently; preserve IPv4 vs numeric_identifier format.
+Modified samples retain original labels by assumption; this is a sensitivity test, NOT independent validation.
+Precision/recall with zero denominator reported as 0. Macro F1 includes all three labels.
+
+=== original ===
+Accuracy: 93/100 = 93.00%
+Class       Precision   Recall   F1-score   Support
+normal         1.000    0.844      0.915        32
+attacker       0.868    1.000      0.930        33
+victim         0.943    0.943      0.943        35
+Macro F1: 0.929
+Confusion matrix (actual rows, predicted columns):
+                normal  attacker    victim
+normal              27         3         2
+attacker             0        33         0
+victim               0         2        33
+Mean classification latency: 878.84 ms/flow (excludes loading)
+
+=== remapped ===
+Accuracy: 64/100 = 64.00%
+Class       Precision   Recall   F1-score   Support
+normal         0.614    0.844      0.711        32
+attacker       0.909    0.606      0.727        33
+victim         0.500    0.486      0.493        35
+Macro F1: 0.644
+Confusion matrix (actual rows, predicted columns):
+                normal  attacker    victim
+normal              27         1         4
+attacker             0        20        13
+victim              17         1        17
+Mean classification latency: 868.86 ms/flow (excludes loading)
+Prediction changes vs original: 33/100 = 33.00%

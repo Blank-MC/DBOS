@@ -1,0 +1,11 @@
+# NetraFlow Random Forest pipeline (V1 + V2)
+# Python 3.14 tested; scikit-learn must match the version recorded in
+# models/rf_metadata.json (1.9.1) for V1 model compatibility.
+scikit-learn>=1.9,<2
+pandas>=2.3
+numpy>=2.5
+pyarrow>=20
+joblib>=1.6
+scapy>=2.7
+streamlit>=1.68
+matplotlib>=3.9

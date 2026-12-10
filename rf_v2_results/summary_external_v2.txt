@@ -1,0 +1,37 @@
+NetraFlow external validation: V1 vs V2
+==============================================================================
+Neither model saw any of this data during training or tuning.
+
+A. CIC-DDoS2019 (6 files, sub-sampled at 200k rows/file/label, seed 42)
+   01-12_DrDoS_UDP.csv        raw=3,136,802  invalid= 40,673  analysed= 202,127
+   01-12_Syn.csv              raw=1,582,681  invalid=202,317  analysed= 200,381
+   01-12_UDPLag.csv           raw=  370,605  invalid= 36,403  analysed= 204,123
+   03-11_Portmap.csv          raw=  191,694  invalid=  9,800  analysed= 181,894
+   03-11_Syn.csv              raw=4,320,541  invalid=283,076  analysed= 235,387
+   03-11_UDPLag.csv           raw=  725,165  invalid= 50,702  analysed= 317,708
+
+   Pooled metrics (all attacks vs BENIGN, identical rows):
+   V1: acc=4.2553%  macroF1=0.0416  weightedF1=0.0130  FPR=0.003022  FNR=0.994618  specificity=0.996978  precision_DDoS=0.9786  recall_DDoS=0.0054  AUC=0.6084  PR-AUC=0.9705
+      confusion [[TN=50140, FP=152], [FN=1284378, TP=6950]]
+   V2: acc=4.2551%  macroF1=0.0416  weightedF1=0.0130  FPR=0.002326  FNR=0.994647  specificity=0.997674  precision_DDoS=0.9834  recall_DDoS=0.0054  AUC=0.5519  PR-AUC=0.9717
+      confusion [[TN=50175, FP=117], [FN=1284416, TP=6912]]
+
+   Per-attack-subtype detection rate:
+     DrDoS_UDP      n= 200,000  V1=0.0000  V2=0.0000
+     Portmap        n= 177,197  V1=0.0000  V2=0.0000
+     Syn            n= 600,000  V1=0.0116  V2=0.0115
+     UDP            n= 111,819  V1=0.0000  V2=0.0000
+     UDP-lag        n= 200,000  V1=0.0000  V2=0.0000
+     UDPLag         n=   1,873  V1=0.0000  V2=0.0000
+     WebDDoS        n=     439  V1=0.0000  V2=0.0000
+
+B. Unlabelled Web DDoS capture (distribution only):
+   V1: 0/362 flows flagged DDoS | score mean=0.0000 p50=0.0000 p95=0.0000
+   V2: 0/362 flows flagged DDoS | score mean=0.0018 p50=0.0000 p95=0.0050
+
+LIMITATIONS:
+  * CIC-DDoS2019 labels are preserved exactly as published; no relabelling.
+  * Attack rows are sub-sampled reproducibly (seed 42) for memory limits.
+  * The Web DDoS pcap carries no labels: distribution only.
+  * No other captures (normal Wireshark PCAPNG, SYN flood PCAP) were
+    found on this machine, so they could not be evaluated.

@@ -1,0 +1,15 @@
+# Datasets are huge (4.6 GB) - download them, see README.md
+datasets/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local logs / temp
+*.log
+.streamlit/
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db

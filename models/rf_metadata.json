@@ -1,0 +1,19 @@
+{
+  "features": [
+    "Flow Duration",
+    "Total Fwd Packets",
+    "Total Backward Packets",
+    "Total Length of Fwd Packets",
+    "Total Length of Bwd Packets",
+    "Fwd Packet Length Max",
+    "Bwd Packet Length Max"
+  ],
+  "labels": [
+    "BENIGN",
+    "DDoS"
+  ],
+  "sklearn_version": "1.9.1",
+  "dataset": "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+  "seed": 42,
+  "scope": "BENIGN vs DDoS only; CICFlowMeter feature definitions"
+}

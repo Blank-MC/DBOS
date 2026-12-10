@@ -1,0 +1,118 @@
+NetraFlow V1 diagnosis
+==============================================================================
+
+=== 1. Per-capture label distribution (CICIDS2017) ===
+Friday-WorkingHours-Afternoon-DDos                      rows=225,745
+    DDoS                                           128,027
+    BENIGN                                          97,718
+Friday-WorkingHours-Afternoon-PortScan                  rows=286,467
+    PortScan                                       158,930
+    BENIGN                                         127,537
+Friday-WorkingHours-Morning                             rows=191,033
+    BENIGN                                         189,067
+    Bot                                              1,966
+Monday-WorkingHours                                     rows=529,918
+    BENIGN                                         529,918
+Thursday-WorkingHours-Afternoon-Infilteration           rows=288,602
+    BENIGN                                         288,566
+    Infiltration                                        36
+Thursday-WorkingHours-Morning-WebAttacks                rows=170,366
+    BENIGN                                         168,186
+    Web Attack � Brute Force                         1,507
+    Web Attack � XSS                                   652
+    Web Attack � Sql Injection                          21
+Tuesday-WorkingHours                                    rows=445,909
+    BENIGN                                         432,074
+    FTP-Patator                                      7,938
+    SSH-Patator                                      5,897
+Wednesday-workingHours                                  rows=692,703
+    BENIGN                                         440,031
+    DoS Hulk                                       231,073
+    DoS GoldenEye                                   10,293
+    DoS slowloris                                    5,796
+    DoS Slowhttptest                                 5,499
+    Heartbleed                                          11
+
+=== 2. Duplicate / leakage analysis ===
+Rows across all captures: 2,830,743  distinct 7-feature vectors: 1,786,295 (1,044,448 duplicate rows = 36.90%)
+Distinct vectors carrying BOTH BENIGN and DDoS labels: 1,887
+  rows involved:
+label
+BENIGN                        215559
+PORTSCAN                      119322
+DOS HULK                       59227
+SSH-PATATOR                     2888
+BOT                              768
+FTP-PATATOR                      218
+WEB ATTACK � BRUTE FORCE         158
+DDOS                              70
+DOS GOLDENEYE                     54
+WEB ATTACK � XSS                  30
+DOS SLOWHTTPTEST                  25
+DOS SLOWLORIS                     15
+WEB ATTACK � SQL INJECTION         9
+INFILTRATION                       2
+Distinct vectors present in >1 capture file: 74,360
+  per-capture row counts:
+capture
+Wednesday-workingHours                           692703
+Monday-WorkingHours                              529918
+Tuesday-WorkingHours                             445909
+Thursday-WorkingHours-Afternoon-Infilteration    288602
+Friday-WorkingHours-Afternoon-PortScan           286467
+Friday-WorkingHours-Afternoon-DDos               225745
+Friday-WorkingHours-Morning                      191033
+Thursday-WorkingHours-Morning-WebAttacks         170366
+Friday-DDoS internal duplicates: 16,134 of 225,745 rows
+V1 split: train 180,594 / test 45,149; shared vector groups across split: 0
+  -> group key is the feature vector itself, so identical vectors are kept together,
+     but near-duplicates from the same capture still leak between train and test.
+
+=== 3. Invalid / suspicious values ===
+Friday-WorkingHours-Afternoon-DDos                      rows=225,745 neg=    2 nonfinite=    0 dur==0=    34 <=1packet=     0
+Friday-WorkingHours-Afternoon-PortScan                  rows=286,467 neg=   36 nonfinite=    0 dur==0=   371 <=1packet=     0
+Friday-WorkingHours-Morning                             rows=191,033 neg=    9 nonfinite=    0 dur==0=   122 <=1packet=     0
+Monday-WorkingHours                                     rows=529,918 neg=   15 nonfinite=    0 dur==0=   437 <=1packet=     0
+Thursday-WorkingHours-Afternoon-Infilteration           rows=288,602 neg=    4 nonfinite=    0 dur==0=   207 <=1packet=     0
+Thursday-WorkingHours-Morning-WebAttacks                rows=170,366 neg=   11 nonfinite=    0 dur==0=   135 <=1packet=     0
+Tuesday-WorkingHours                                    rows=445,909 neg=   17 nonfinite=    0 dur==0=   264 <=1packet=     0
+Wednesday-workingHours                                  rows=692,703 neg=   21 nonfinite=    0 dur==0=  1297 <=1packet=     0
+
+=== 4. CICFlowMeter semantics check (official BasicFlow.java) ===
+Flow Bytes/s  vs payload_bytes/duration : median ratio 1.000000 (n=225,709)  -> confirms payload-byte accounting
+Flow Packets/s vs packets/duration    : median ratio 1.000000
+Infinity values -> Flow Bytes/s: 30, Flow Packets/s: 34 (Java 0/0 -> Infinity; V1 training drops nothing because it never uses these)
+Down/Up Ratio distinct values: [np.int64(0), np.int64(1), np.int64(2), np.int64(3), np.int64(4), np.int64(5), np.int64(6), np.int64(7)] -> integer division CONFIRMED
+Average Packet Size / Packet Length Mean median: 1.142857
+  -> 1.0 means Average Packet Size == Packet Length Mean (both from flowLengthStats)
+SYN Flag Count: min=0 max=1 mean=0.03; ACK mean=0.50
+
+=== 5. Why the Web DDoS capture scored all-BENIGN (V1) ===
+External Web DDoS capture flows: 293
+
+feature                          train BENIGN p50   train DDoS p50   WebDDoS p50  WebDDoS in DDoS IQR
+-----------------------------------------------------------------------------------------------------
+Flow Duration                            171392.5        1878978.0         204.0               37.9%
+Total Fwd Packets                             2.0              4.0           2.0                0.3%
+Total Backward Packets                        2.0              4.0           2.0               60.4%
+Total Length of Fwd Packets                  70.0             26.0           0.0                0.0%
+Total Length of Bwd Packets                  62.0          11601.0           0.0               99.7%
+Fwd Packet Length Max                        41.0             20.0           0.0                0.0%
+Bwd Packet Length Max                        20.0           5755.0           0.0              100.0%
+
+Interpretation: features the Web DDoS capture actually exhibits must overlap the
+training DDoS class to be detected. Low overlap => every flow scores BENIGN.
+
+=== 6. Released V1 model on other CICIDS2017 captures (not training data) ===
+                                      capture  flows  labelled_BENIGN  pred_DDoS  pred_BENIGN  FPR_on_BENIGN  mean_score                                                              labels_present
+       Friday-WorkingHours-Afternoon-PortScan 286431           127501        189       286242        0.00085      0.0010                                                             BENIGN,PORTSCAN
+                  Friday-WorkingHours-Morning 191024           189058        159       190865        0.00084      0.0013                                                                  BENIGN,BOT
+                          Monday-WorkingHours 529903           529903       1818       528085        0.00343      0.0042                                                                      BENIGN
+Thursday-WorkingHours-Afternoon-Infilteration 288598           288562        268       288330        0.00093      0.0027                                                         BENIGN,INFILTRATION
+     Thursday-WorkingHours-Morning-WebAttacks 170355           168175        218       170137        0.00130      0.0016 BENIGN,WEB ATTACK � BRUTE FORCE,WEB ATTACK � SQL INJECTION,WEB ATTACK � XSS
+                         Tuesday-WorkingHours 445892           432057          1       445891        0.00000      0.0008                                              BENIGN,FTP-PATATOR,SSH-PATATOR
+                       Wednesday-workingHours 692682           440010        783       691899        0.00141      0.0185     BENIGN,DOS GOLDENEYE,DOS HULK,DOS SLOWHTTPTEST,DOS SLOWLORIS,HEARTBLEED
+
+Note: other CICIDS2017 captures contain attacks other than DDoS (PortScan, Web
+Attacks, Infiltration). The model is binary BENIGN/DDoS only, so any non-BENIGN
+label is out of scope: predicting BENIGN for them is NOT a true positive.

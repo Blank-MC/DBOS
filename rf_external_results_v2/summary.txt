@@ -1,0 +1,18 @@
+NetraFlow Random Forest V2 test: 03-11_Portmap.csv
+Features: 21 (V2) | model: random_forest_v2.joblib
+Rows read: 191,694
+Rows with imputed (non-finite) features: 9,800
+Rows with clipped (negative) features: 0
+Predictions: 191,694
+Predicted BENIGN: 191,685
+Predicted DDoS: 9
+Batch predict + predict_proba time: 1.257 s (152,514 flows/s)
+Rows with unsupported or missing labels (not graded): 186,960
+Accuracy on supported labels: 99.83%
+Confusion matrix (actual rows / predicted columns):
+        BENIGN  DDoS
+BENIGN    4726     8
+DDoS         0     0
+False positive rate on BENIGN: 8/4734 = 0.1690%
+No DDoS labels: DDoS recall cannot be measured.
+Scores are Random Forest vote probabilities, not calibrated confidence. Other attacks are outside model scope.

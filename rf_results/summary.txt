@@ -1,0 +1,48 @@
+NetraFlow Random Forest baseline (BENIGN vs DDoS)
+Dataset: Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv
+scikit-learn: 1.9.1
+Raw rows: 225,745
+Other/missing labels excluded: 0
+Invalid features excluded: 2
+Train: 180,594
+Label
+DDoS      102421
+BENIGN     78173
+Test: 45,149
+Label
+DDoS      25606
+BENIGN    19543
+Split: first fold of 5-fold stratified group split, grouped by identical feature vectors.
+Accuracy: 99.95%
+Macro F1: 0.9995
+
+              precision    recall  f1-score   support
+
+      BENIGN     0.9991    0.9998    0.9995     19543
+        DDoS     0.9998    0.9993    0.9996     25606
+
+    accuracy                         0.9995     45149
+   macro avg     0.9995    0.9996    0.9995     45149
+weighted avg     0.9995    0.9995    0.9995     45149
+
+Confusion matrix (actual rows, predicted columns):
+        BENIGN   DDoS
+BENIGN   19539      4
+DDoS        17  25589
+
+Training time: 1.50 s
+Batch prediction time: 0.039 s
+Batch mean per flow: 0.0009 ms (not single-flow latency)
+
+Feature importance:
+Fwd Packet Length Max          0.218529
+Total Length of Fwd Packets    0.206521
+Bwd Packet Length Max          0.185138
+Total Length of Bwd Packets    0.144769
+Total Fwd Packets              0.143095
+Total Backward Packets         0.067822
+Flow Duration                  0.034125
+
+LIMITATION: internal holdout from one capture file, not independent network validation.
+Exact feature duplicates cannot cross partitions, but correlated flows from the same capture can.
+Only BENIGN and DDoS are supported. Live input must match CICFlowMeter feature definitions.
