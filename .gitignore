@@ -1,15 +1,31 @@
-# Datasets are huge (4.6 GB) - download them, see README.md
+﻿# Dataset besar (tidak ikut ke GitHub) - unduh manual, lihat README.md
 datasets/
+captures/
+outputs/
+rf_results/
+rf_external_results/
+rf_v2_results/
+evaluation_results/
+rf_external_results_v2/
 
-# Python cache
+# Python cache / venv
 __pycache__/
 *.pyc
+.venv/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
 
 # Local logs / temp
 *.log
-.streamlit/
+
+# Streamlit local config cache (opsional)
+# .streamlit/
 
 # Editor / OS
 .vscode/
 .idea/
 Thumbs.db
+.DS_Store
